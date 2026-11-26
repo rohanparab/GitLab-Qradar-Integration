@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<Workflow name="Indusface" version="1.0" xmlns="http://qradar.ibm.com/UniversalCloudRESTAPI/Workflow/V1">
+
+    <Parameters>
+		<Parameter name="app_url" label="app_url" required="true" />
+		<Parameter name="token" label="token" required="true" />
+    </Parameters>
+
+    <Actions>
+		<Set path="/log_source_identifier" value="gitlab_xxx" />
+	
+		<FormatDate pattern="yyyy-MM-dd'T'HH:mm:ss" timeZone="UTC" time="${time() - 300000}"
+savePath="/formatted_date" />
+
+		<CallEndpoint url="https://gitlab.com/api/v4/groups/xx/audit_events?created_after=${/formatted_date}" method="GET" savePath="/get_events">
+			
+			<RequestHeader name="PRIVATE-TOKEN" value="xx"/>
+
+		</CallEndpoint>
+		
+		<If condition="/get_events/status_code != 200">
+			<Abort reason="${/get_events/status_code} : ${/get_events/status_message} ${/formatted_date}: ${/get_events/body}" />
+        </If>
+		
+		<If condition="${count(/get_events/body)} > 0" >
+			<PostEvents path="/get_events/body" source="${/log_source_identifier}" />
+		</If>
+		
+	</Actions>
+	
+	<Tests>
+		<DNSResolutionTest host="${/app_url}"/>
+		<TCPConnectionTest host="${/app_url}"/>
+		<!--<SSLHandshakeTest host="${/app_url}" />
+		<HTTPConnectionThroughProxyTest url="https://${/app_url}"/>-->
+	</Tests>
+</Workflow>

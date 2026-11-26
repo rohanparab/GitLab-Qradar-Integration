@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<WorkflowParameterValues xmlns="http://qradar.ibm.com/UniversalCloudRESTAPI/WorkflowParameterValues/V1">
+
+	<Value name="token" value="xx" />
+	<Value name="app_url" value="gitlab.com" />
+	
+</WorkflowParameterValues>
